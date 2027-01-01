@@ -1,13 +1,13 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Madrasa Attendance</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14523a"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Madrasa Attendance</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#4a5d33"><style>
 body{margin:0;font:16px system-ui,"Noto Nastaliq Urdu",sans-serif;background:#fff;color:#17261f}
-header{background:#14523a;color:#fff;padding:10px;display:flex;gap:10px;align-items:center;border-bottom:4px solid #c9a227}header img{width:52px;height:52px;border-radius:50%}
+header{background:#4a5d33;color:#fff;padding:10px;display:flex;gap:10px;align-items:center;border-bottom:4px solid #d4a62a}header img{width:52px;height:52px;border-radius:50%}
 nav{display:flex;overflow-x:auto;background:#fff}main{padding:12px;max-width:1100px;margin:auto}
-button,input,select{font:inherit;padding:10px;margin:3px;border:1px solid #9bb8a8;border-radius:6px;background:#fff;color:inherit}
-button{background:#14523a;color:#fff;cursor:pointer}nav button{background:none;color:#14523a;border:0;white-space:nowrap}
-label{display:block}.row{background:#fff;border-bottom:1px solid #dde8e1;padding:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}.row b{flex:1;min-width:150px}
+button,input,select{font:inherit;padding:10px;margin:3px;border:1px solid #a9b594;border-radius:6px;background:#fff;color:inherit}
+button{background:#4a5d33;border-color:#d4a62a;color:#fff;cursor:pointer}nav button{background:none;color:#4a5d33;border:0;white-space:nowrap}
+label{display:block}.row{background:#fff;border-bottom:1px solid #e3e6d8;padding:8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px}.row b{flex:1;min-width:150px}
 .P{background:#1d8a4a!important;color:#fff}.A{background:#c0392b!important;color:#fff}.L{background:#f1c40f!important;color:#000}.n{background:#ccc!important;color:#000}
 .scroll{overflow:auto}table{border-collapse:collapse;background:#fff;font-size:12px;width:100%}td,th{border:1px solid #667;padding:2px 3px;text-align:center}
-.head{display:flex;align-items:center;gap:12px}.head img{height:70px}.sig{filter:brightness(1.06) contrast(1.15);height:60px;display:block;margin-left:auto}.right{text-align:right}
+.head{display:flex;align-items:center;gap:12px}.head img{height:70px}.sig{height:60px;display:block;margin-left:auto}.right{text-align:right}
 @page{size:A4 landscape;margin:8mm}@media print{header,nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}table{font-size:7.5px}thead{display:table-header-group}tr{break-inside:avoid}.scroll{overflow:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style></head><body><header><img id="hl" alt=""><h2 id="hn"></h2></header><nav id="nav"></nav><main id="m"></main>
 <script>
@@ -62,6 +62,6 @@ const sumOf=async t=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-2
 async function backup(){S.backup=new Date().toLocaleString();await save();const data=JSON.stringify(S),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,sum:await sumOf(data),data})]));a.download=`madrasa-backup-${today()}.json`;a.click();render()}
 async function restore(f){try{const b=JSON.parse(await f.text());if(b.v!=1||await sumOf(b.data)!=b.sum)throw 0;const n=JSON.parse(b.data);if(!n.set||!n.admin||!Array.isArray(n.students)||!n.att)throw 0;if(!confirm(`Replace current data with this backup (${n.students.length} students)? A safety copy of current data downloads first.`))return;if(S.admin)await backup();S=n;await save();sessionStorage.removeItem('t');render()}catch{alert('This backup file is damaged or not supported. Nothing was changed.')}}
 const open_=indexedDB.open('madrasa',1);open_.onupgradeneeded=()=>open_.result.createObjectStore('s');
-open_.onsuccess=async()=>{db=open_.result;S=await idb('readonly',s=>s.get('state'))||{set:{name:'مدرسۃ دار الأرقم',contact:'',address:'',logo:'logo.png',sign:'sign.png'},admin:null,students:[],att:{},seq:0};for(const[k,f]of[['logo','logo.png'],['sign','sign.png']])if(S.set[k]==f&&location.protocol!='file:')S.set[k]=await img(await(await fetch(f)).blob()).catch(()=>f);day=today();month=day.slice(0,7);render()};
+open_.onsuccess=async()=>{db=open_.result;S=await idb('readonly',s=>s.get('state'))||{set:{name:'مدرسۃ دار الأرقم',contact:'',address:'',logo:'logo.png',sign:'sign.png'},admin:null,students:[],att:{},seq:0};for(const[k,f]of[['logo','logo.png'],['sign','sign.png']])if(S.set[k]==f&&location.protocol!='file:')S.set[k]=await img(await(await fetch(f)).blob()).catch(()=>f);if(S.art!=3&&location.protocol!='file:'){try{for(const[k,f]of[['logo','logo.png'],['sign','sign.png']]){const x=await fetch(f);if(!x.ok)throw 0;S.set[k]=await img(await x.blob())}S.art=3;await save()}catch{}}day=today();month=day.slice(0,7);render()};
 navigator.serviceWorker?.register('sw.js');
 </script></body></html>
