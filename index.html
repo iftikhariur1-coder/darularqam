@@ -9,7 +9,7 @@ label{display:block}.row{background:#fff;border-bottom:1px solid #e3e6d8;padding
 .scroll{overflow:auto}table{border-collapse:collapse;background:#fff;font-size:12px;width:100%}td,th{border:1px solid #667;padding:2px 3px;text-align:center}
 .head{display:flex;align-items:center;gap:12px}.head img{height:70px}.sig{height:60px;display:block;margin-left:auto}.right{text-align:right}
 @page{size:A4 landscape;margin:8mm}@media print{header,nav,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}table{font-size:7.5px}thead{display:table-header-group}tr{break-inside:avoid}.scroll{overflow:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-</style></head><body><header><img id="hl" alt=""><h2 id="hn"></h2></header><nav id="nav"></nav><main id="m"></main>
+</style></head><body><header><img id="hl" alt=""><h2 id="hn"></h2><button id="ib" style="margin-left:auto;background:#d4a62a;color:#000;white-space:nowrap" onclick="install()">انسٹال کریں</button></header><nav id="nav"></nav><main id="m"></main>
 <script>
 let db,S,page='Dashboard',day,month,pick;
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -64,4 +64,9 @@ async function restore(f){try{const b=JSON.parse(await f.text());if(b.v!=1||awai
 const open_=indexedDB.open('madrasa',1);open_.onupgradeneeded=()=>open_.result.createObjectStore('s');
 open_.onsuccess=async()=>{db=open_.result;S=await idb('readonly',s=>s.get('state'))||{set:{name:'مدرسۃ دار الأرقم',contact:'',address:'',logo:'logo.png',sign:'sign.png'},admin:null,students:[],att:{},seq:0};for(const[k,f]of[['logo','logo.png'],['sign','sign.png']])if(S.set[k]==f&&location.protocol!='file:')S.set[k]=await img(await(await fetch(f)).blob()).catch(()=>f);if(S.art!=3&&location.protocol!='file:'){try{for(const[k,f]of[['logo','logo.png'],['sign','sign.png']]){const x=await fetch(f);if(!x.ok)throw 0;S.set[k]=await img(await x.blob())}S.art=3;await save()}catch{}}day=today();month=day.slice(0,7);render()};
 navigator.serviceWorker?.register('sw.js');
+let ask;
+if(matchMedia('(display-mode: standalone)').matches)$('ib').hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('ib').hidden=false});
+addEventListener('appinstalled',()=>$('ib').hidden=true);
+async function install(){if(!ask)return alert('Chrome کے اوپر تین نقطوں والا مینو کھولیں، پھر "Add to Home screen" یا "Install app" دبائیں۔ اگر ایپ پہلے سے انسٹال ہے تو ہوم سکرین سے کھولیں۔');ask.prompt();await ask.userChoice;ask=null}
 </script></body></html>
